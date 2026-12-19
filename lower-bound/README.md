@@ -25,17 +25,17 @@ result below. Lean uses one construction for both sampling laws.
 
 ## Quantifiers and scope
 
-There is a universal $c>0$ such that for every sufficiently large $T$, every
-$\beta,R>0$, and each population size $n$ in the ranges below, there is a
+There is a universal $c\gt 0$ such that for every sufficiently large $T$, every
+$\beta,R\gt 0$, and each population size $n$ in the ranges below, there is a
 finite-dimensional example satisfying the stated lower bound. The losses are convex
-with $\beta$-Lipschitz gradients, have a common minimizer $x_*=0$, and vanish there.
-Their uniform average is $F$ and $\|x_0-x_*\|=R$. The losses are fixed before
+with $\beta$-Lipschitz gradients, have a common minimizer $x_{\ast}=0$, and vanish there.
+Their uniform average is $F$ and $\lVert x_0-x_{\ast}\rVert=R$. The losses are fixed before
 drawing any labels. They and the dimension may depend on the horizon.
 
-Define $\mathcal G(x)=n^{-1}\sum_i\|\nabla f_i(x)\|^2$. The two lower bounds are
+Define $\mathcal G(x)=n^{-1}\sum_i\lVert \nabla f_i(x)\rVert^2$. The two lower bounds are
 
 ```math
-F(x_T)-F(x_*)\ge c\frac{\beta R^2 P_T}{T},\qquad
+F(x_T)-F(x_{\ast})\ge c\frac{\beta R^2 P_T}{T},\qquad
 \mathcal G(x_T)\ge c\frac{\beta^2 R^2\log^2(T+2)}{T}.
 ```
 
@@ -70,7 +70,7 @@ open LastIterate LastIterate.Lower
   The hypotheses fix $T,\beta,R,n$ before the problem is constructed. The
   quantifier over label orderings comes after construction.
 - [FixedRadius.lean](../LastIterate/Lower/FixedRadius.lean) rescales the prescribed
-  states by $R/\|y_\varnothing\|$ and the heights by its square before interpolation.
+  states by $R/\lVert y_\varnothing\rVert$ and the heights by its square before interpolation.
   Its `fixed_radius` theorem and [GradientSharpness.lean](../LastIterate/Lower/GradientSharpness.lean)'s
   `gradient_lower` also provide separate proofs using an independent extra query.
   Those estimates give $1/n$ in WOR and $1/T$ in WR for $n\ge T(T+1)$.
@@ -91,10 +91,10 @@ and [Histories.lean](../LastIterate/Lower/Histories.lean) construct one function
 per label from these tests by a Moreau envelope of a finite maximum of affine
 functions and zero. The resulting functions are defined on the entire space.
 They realize the update and the exact query loss
-$\theta_w+\|g_w\|^2/2$ at $y_{w^-}$.
+$\theta_w+\lVert g_w\rVert^2/2$ at $y_{w^-}$.
 
 For **WOR**, delete each visited label once. Nonexpansiveness bounds the sum
-of the squared displacements by $\|y_{\varnothing}\|^2$.
+of the squared displacements by $\lVert y_{\varnothing}\rVert^2$.
 [`Compatible.transfer`](../LastIterate/Lower/Transfer.lean) then bounds
 population loss from below by $\beta(T\theta_T-R^2/2)/T$ on a full pass.
 
@@ -129,9 +129,9 @@ becomes zero and this coordinate is at least $\zeta\log(h+2)/1000$ before
 rescaling. This gives a lower bound $G$ on each squared gradient at a fresh
 terminal query for the rescaled unit-smooth losses. For WOR let $x^{(-i)}$
 be the state after deleting the update with label $i$. Lipschitz continuity gives
-$G/2\le \|\nabla f_i(x_T)\|^2+\|x_T-x^{(-i)}\|^2$ for every visited label.
+$G/2\le \lVert \nabla f_i(x_T)\rVert^2+\lVert x_T-x^{(-i)}\rVert^2$ for every visited label.
 Summing and using the deletion estimate gives
-$\sum_i\|\nabla f_i(x_T)\|^2\ge TG/2-R^2$.
+$\sum_i\lVert \nabla f_i(x_T)\rVert^2\ge TG/2-R^2$.
 [GradientHistory.lean](../LastIterate/Lower/GradientHistory.lean) proves this
 inequality. For WR the independent query again suffices.
 
@@ -143,7 +143,7 @@ $h=T$ for $T\le n\le 2T$ and use the deletion bounds above, dividing the sums
 by $n$. Since $T/n\ge 1/2$, the loss and gradient retain the full order.
 For $n\ge 2T$ take $h=T+1$. At least half of the labels are unused at time
 $T$. For each such label $i$, the word $wi$ gives a prescribed fresh query,
-so $f_i(y_w)\ge\theta_{T+1}$ and $\|\nabla f_i(y_w)\|^2\ge G$ at unit
+so $f_i(y_w)\ge\theta_{T+1}$ and $\lVert \nabla f_i(y_w)\rVert^2\ge G$ at unit
 smoothness. Both arguments hold for every ordered list of distinct labels.
 
 For WR, only the first $T$ draws now need to be distinct. The probability
@@ -162,7 +162,7 @@ for WR. Let
 \begin{aligned}
 m &= \max\{j\ge1:j^{10000j}\le h\},&
 r_0&=\lfloor h^{4/5}\rfloor,&
-N&=h+r_0,\\
+N&=h+r_0,\\[2pt]
 L&=\log N,& B&=100\log m,& M_0&=\lfloor N/m^{100m}\rfloor .
 \end{aligned}
 ```
@@ -176,7 +176,7 @@ The available allowance is
 ```math
 A(a,b)=
 \begin{cases}
-\min(1,u)/(512L),& b<a,\\
+\min(1,u)/(512L),& b<a,\\[2pt]
 u/(4096L^2),& b>a .
 \end{cases}
 ```
@@ -203,14 +203,14 @@ opposite sign to $D$ for the included blocks.
 
 [Ideal.lean](../LastIterate/Lower/Ideal.lean) defines the following uniform
 comparison. Fix one tuple of parameters satisfying `Allowed` and $K\ge0$,
-with $0<\zeta_0,\zeta\le1$, $0\le\epsilon\le1/10$ and
+with $0\lt\zeta_0,\zeta\le1$, $0\le\epsilon\le1/10$ and
 $\gamma,\rho,\sigma,\eta,\omega\in[0,1]$. For a suitable such choice,
 all sufficiently large $h$ and all the pairs above satisfy
 
 ```math
 D(a,b)\le
 \begin{cases}
--3m^4,& \log b-\log a\ge B,\\
+-3m^4,& \log b-\log a\ge B,\\[2pt]
 A(a,b)/4,& \text{otherwise}.
 \end{cases}
 ```
@@ -231,7 +231,7 @@ Here are the main estimates, with their formal constants.
    Let $\ell=mB(\lambda_b-\lambda_a)$ denote the change in amplitude multiplied by
    $mB$, and let $Z$ be the squared logarithmic distance capped at $B^2$ when
    the fast ramps are reached, and zero otherwise. The base gap is at least
-   $a_*[\min(1,u)+\ell^2]/L-\zeta^2 Z$, with $a_*>0$ independent of $\zeta$.
+   $a_{\ast}[\min(1,u)+\ell^2]/L-\zeta^2 Z$, with $a_{\ast}\gt 0$ independent of $\zeta$.
    [WaveGap.lean](../LastIterate/Lower/WaveGap.lean) gives the exact identity
    relating this gap and the late terms to $A/4-D$.
 3. [DriftIntegral.lean](../LastIterate/Lower/DriftIntegral.lean) integrates
@@ -259,7 +259,7 @@ Here are the main estimates, with their formal constants.
    independently of the horizon. Lean takes $\rho=\epsilon^2$ and
    $\eta=4096(1501+264)\rho$ for the late blocks. After fixing a sufficiently
    large comparison window $U$, it sets $\omega=e^{-U}/4$ and chooses
-   $\epsilon>0$ small enough that the positive contribution from one active
+   $\epsilon\gt 0$ small enough that the positive contribution from one active
    scale dominates the quadratic losses. Finally the common late prefactor
    $\sigma$ and fast ramp speed $\zeta$ are chosen to absorb the remaining
    costs into the base gap. In this calculation $\eta$ is a record coefficient.

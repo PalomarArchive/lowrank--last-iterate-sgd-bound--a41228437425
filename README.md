@@ -10,20 +10,20 @@ The main statements are in [Challenge.lean](Challenge.lean), and their proofs ar
 The [lower-bound development](lower-bound/README.md) proves that the logarithmic
 factor is sharp at step $1/\beta$ under interpolation. The Lean theorem
 [`no_power_saving`](LastIterate/Lower/Sharpness.lean) rules out a uniform improvement
-to $\log^{3-\delta}(T+2)$ for any fixed $\delta>0$ in either sampling law.
+to $\log^{3-\delta}(T+2)$ for any fixed $\delta\gt 0$ in either sampling law.
 The two original upper-bound statements are unchanged.
 
 ## Mathematical result
 
 Let $f_1,\ldots,f_n:\mathbb{R}^{d}\to\mathbb{R}$ be differentiable convex functions whose gradients
-are $\beta$-Lipschitz, where $n\ge 1$ and $\beta>0$. Suppose the population objective
+are $\beta$-Lipschitz, where $n\ge 1$ and $\beta\gt 0$. Suppose the population objective
 
 ```math
 F(x)=\frac{1}{n}\sum_{z=1}^{n} f_z(x)
 ```
 
 has a minimizer $x^{\ast}$. Starting from a deterministic $x_0$, run SGD with constant step size
-$\eta>0$:
+$\eta\gt 0$:
 
 ```math
 x_{t+1}=x_t-\eta\nabla f_{z_t}(x_t).
@@ -49,7 +49,7 @@ For a positive integer horizon $T$, define
 P_T=\frac{\ell_T^{3}}{\lambda_T}.
 ```
 
-For every $0<\eta\beta<2$, the formalization proves
+For every $0\lt \eta\beta\lt 2$, the formalization proves
 
 ```math
 \mathbb{E}\bigl[F(x_T)-F(x^{\ast})\bigr]
@@ -81,7 +81,7 @@ The theorem makes no comparison of their losses on individual problems.
 ### Matching examples at the interpolating step
 
 The theorem [`simultaneous`](LastIterate/Lower/Simultaneous.lean) proves that for
-some universal $c>0$, all sufficiently large $T$, all $\beta,R>0$ and every
+some universal $c\gt 0$, all sufficiently large $T$, all $\beta,R\gt 0$ and every
 $n\ge T$, there are fixed finite-dimensional losses with a common minimizer at
 the origin, zero noise and initial radius $R$ such that
 
@@ -235,7 +235,9 @@ The [manually dispatched workflow](.github/workflows/palomar.yml) calls the
 in full mode on the selected commit. It uses the public standard runner profile and
 publishes a mechanical report as a run artifact. This check includes the frozen
 dependency build, statement comparison, Lean and con-ron replay, and an advisory
-NanoDa check. Registry submission, rendering and editorial review are separate.
+NanoDa check. To also test the publication page, select the render option.
+It invokes Palomar's Challenge renderer on the same commit after the mechanical
+check passes. Neither step creates a registry submission or performs editorial review.
 
 ## Provenance and license
 

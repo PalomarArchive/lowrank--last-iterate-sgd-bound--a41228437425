@@ -12,6 +12,11 @@ on:
         options:
           - I have approval from a responsible author or maintainer
           - I am a responsible author or maintainer
+      render:
+        description: Also check the Challenge page after the proof check passes
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,3 +33,39 @@ jobs:
       execution_profile: palomar-standard-v1
       options: >-
         {"comparator_config_path":"comparator.json","authorization_relationship":${{ toJSON(inputs.relationship) }}}
+
+  challenge:
+    if: inputs.render
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.challenge.outputs.digest }}
+      request_id: ${{ steps.challenge.outputs.request_id }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Identify the verified Challenge
+        id: challenge
+        run: |
+          echo "digest=$(sha256sum Challenge.lean | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "request_id=$(openssl rand -hex 16)" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: challenge
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/render-challenge.yml@c18d9ea8e9c24a9e334bc0e6c0900b241162ea92
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: c18d9ea8e9c24a9e334bc0e6c0900b241162ea92
+      challenge_sha256: ${{ needs.challenge.outputs.digest }}
+      request_id: ${{ needs.challenge.outputs.request_id }}
+      execution_profile: palomar-standard-v1
+      challenge_path: Challenge.lean
+      solution_path: Solution.lean
+      comparator_config_path: comparator.json
+      lakefile_path: lakefile.toml
+      lean_toolchain_path: lean-toolchain
