@@ -82,7 +82,9 @@ jobs:
                     throwError "{name} uses forbidden axiom {axiomName}"
                 checked := checked + 1
             for name in #[``SGDLastIterate.noisy_wr_wor,
-                ``SGDLastIterate.interpolation_wr_wor] do
+                ``SGDLastIterate.interpolation_wr_wor,
+                ``SGDLastIterate.sharp_wr_wor,
+                ``SGDLastIterate.no_power_saving] do
               unless env.contains name do
                 throwError "Missing submission theorem {name}"
             if checked == 0 then

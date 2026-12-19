@@ -1,18 +1,21 @@
 version: "v0.4"
 project:
-  name: "Improved last-iterate bounds for SGD with and without replacement"
+  name: "Sharp last-iterate bounds for SGD with and without replacement"
   description: >-
-    For a finite family of differentiable convex beta-smooth losses with a population
-    minimizer, this formalization proves an expected last-iterate population-loss bound
-    for stochastic gradient descent under uniform sampling with replacement and uniform
-    sampling without replacement. With delta = min(1, 2 - eta beta), the bound is
-    280000 times log(T+2)^3 / log(2+log(T+2)) times
-    [R^2 / (delta^3 eta T) + eta sigma_star^2 / delta^4]. It holds for all
-    0 < eta beta < 2, every positive WR horizon, and every WOR horizon through one full
-    pass, including T = n. Under interpolation at eta = 1/beta, this yields
-    O(beta R^2 log(T)^3 / (T log log(T))). The two compared theorems use the actual
-    finite sampling averages and the usual SGD recursion. All history estimates and
-    stochastic sampling identities are proved from the stated assumptions.
+    For smooth convex finite sums, we formalize upper bounds on expected
+    last-iterate population loss under uniform sampling with replacement (WR)
+    and without replacement (WOR). For every 0 < eta beta < 2, set
+    delta = min(1, 2 - eta beta) and P(T) = log(T+2)^3 / log(2+log(T+2)).
+    The upper bound is 280000 P(T) times the sum of R^2 / (delta^3 eta T)
+    and eta sigma_star^2 / delta^4, for any positive WR horizon and through
+    a full WOR pass. Under interpolation at eta = 1/beta, we also prove
+    matching examples. For all sufficiently large T, any beta,R > 0, and
+    every population size n >= T, one family of fixed losses attains
+    lower bounds of order beta R^2 P(T)/T for excess loss and
+    beta^2 R^2 log(T+2)^2/T for the mean squared component gradient
+    on every ordering of T distinct labels. For n >= T(T-1), the same
+    bounds also hold in WR expectation on the same instance. This rules
+    out any fixed saving on the third logarithmic power in the loss bound.
   authors:
     - "Yimin Zhong"
   responsible_maintainers:
@@ -24,18 +27,31 @@ classification:
 sources:
   - title: "Improved last-iterate bounds for SGD with and without replacement"
     authors: ["Yimin Zhong", "Jiaxin Zhou"]
-    type: "arxiv preprint"
+    type: "paper"
     relationship: "formalizes"
     note: >-
       Theorem 2.1 and the loss conclusion of Corollary 2.2 in [arxiv:2611.14811].
+      The matching lower bounds extend the paper and are proved in this repository.
+  - title: "A sharp last-iterate lower bound for smooth convex SGD. Independent sampling with replacement under interpolation"
+    type: "paper"
+    relationship: "formalizes"
+    note: >-
+      The companion manuscript at lower-bound/wr_last_iterate_sharp.tex, in particular
+      Section 10, presents the lower bounds developed together with this formalization.
+      The one-pass manuscript lower-bound/last_iterate_sharp.tex describes a related
+      construction. Neither manuscript is an external publication.
+  - title: "Smooth strongly convex interpolation and exact worst-case performance of first-order methods"
+    authors: ["Adrien B. Taylor", "Julien M. Hendrickx", "François Glineur"]
+    type: "paper"
+    relationship: "background"
+    note: "Smooth convex interpolation [arxiv:1502.05666]. The envelope construction is proved in Lean."
 status:
   scope: >-
-    Both WR and one-pass WOR noisy last-iterate population-loss bounds, and their
-    greedy-step interpolation loss specialization, are proved under the original
-    finite-dimensional smooth convex assumptions. The statements include T = n for WOR
-    and an explicit universal constant 280000. The separate population-gradient
-    conclusion, tuned-step corollaries, and quadratic special cases are not submission
-    claims. No pathwise history estimate is assumed in either final theorem.
+    Both population-loss upper bounds, the simultaneous lower bounds under interpolation,
+    and the impossibility of a fixed exponent saving are proved. The dimension and losses
+    can depend on the horizon. The mean squared component-gradient upper bound, the
+    one-pass manuscript's dimension and ratio estimates, and sharpness of the noise term
+    are outside the claims.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -52,37 +68,48 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies: []
+    - declaration: "SGDLastIterate.sharp_wr_wor"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "SGDLastIterate.no_power_saving"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
 automation:
   methods:
     - method: "manual"
-      tool_setup: "Human mathematical development and direction through research discussions."
+      tool_setup: "Human mathematical direction, research questions and choice of hypotheses."
     - method: "agent"
       framework: "OpenAI Codex"
       tool_setup: >-
-        AI-assisted proof decomposition, Lean implementation, finite sampling-law
-        construction, compilation, axiom audits, and preparation of the independent
-        Challenge and Solution. Mathlib tactics are used in the proof development.
+        Codex assisted with mathematical exploration, construction of the lower-bound
+        examples, writing the companion manuscripts, Lean proofs, verification and packaging.
+        The Lean development uses Mathlib tactics.
   notes: >-
-    The user supplied and directed the mathematical research and requested the Lean
-    formalization. Codex produced and checked the Lean proofs and submission packaging.
+    The user directed the investigation of the sharp logarithmic exponent and
+    requested the formalization. The agent developed and checked the history
+    constructions, analytic comparisons and sampling arguments in Lean.
 fidelity:
   divergences: >-
-    The formalization proves the requested loss estimates with a conservative explicit
-    constant 280000. It reorganizes restarted trajectories in one finite history Hilbert
-    space and uses actual coordinate-permutation bijections, rather than following each
-    line of the manuscript. The rate, original assumptions, step-size range, and sampling
-    horizons are preserved. It is not a formalization of every statement in the manuscript.
+    The upper bounds use an explicit constant of 280000 and reorganize restarted
+    trajectories in a finite history Hilbert space. The lower proofs use common
+    Gaussian coordinates for both sampling laws, auxiliary constants that differ
+    from the manuscripts, and the regularized logarithms of the upper bound.
+    All results use actual gradients and finite uniform sampling averages.
 review:
   status: "agent-reviewed"
   notes: >-
-    The theorem statements were compared with the supplied manuscript and the original
-    SGD model, including the noise normalization and full-pass WOR endpoint. Compilation
-    and 237 proved declarations were audited locally. The Lean 4.35.0-rc2 build passed.
-    Comparator accepted both statements and replayed the exported proofs with Lean and
-    NanoDa in its documented unsandboxed local mode. This host denies the user namespace
-    needed by bubblewrap, so Palomar's sandboxed verification remains a separate required
-    check. No independent human peer review or Palomar registration is claimed. The Challenge has concrete definition bodies and only two
-    deliberate theorem proof holes; those are excluded from status.sorry_count.
+    The statements were checked against the SGD model and the stated sampling ranges.
+    The Challenge contains four deliberate theorem placeholders. All definitions
+    have concrete bodies. The Solution and its proof library have no proof holes.
+    The local axiom audit permits only the three standard axioms. The local host
+    requires Comparator's unsandboxed mode. Independent human review and registry
+    acceptance are not claimed.
 alignment:
   namespace: "SGDLastIterate"
   statements:
@@ -95,5 +122,15 @@ alignment:
       lean: "SGDLastIterate.interpolation_wr_wor"
       module: "Solution"
       status: "proved"
-      note: "Zero-noise specialization at eta = 1/beta; population-gradient bound omitted."
-acknowledgements: "Built on Lean and Mathlib; AI assistance is disclosed under automation."
+      note: "Zero-noise specialization at eta = 1/beta."
+    - source: "Independent-sampling manuscript, Section 10"
+      lean: "SGDLastIterate.sharp_wr_wor"
+      module: "Solution"
+      status: "proved"
+      note: "Simultaneous loss and mean squared component-gradient lower bounds."
+    - source: "Independent-sampling manuscript, Sections 1 and 10"
+      lean: "SGDLastIterate.no_power_saving"
+      module: "Solution"
+      status: "proved"
+      note: "Matching examples exceed every proposed fixed power saving in population loss."
+acknowledgements: "Built on Lean and Mathlib. AI assistance is disclosed under automation."

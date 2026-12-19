@@ -3,7 +3,9 @@
   "solution_module": "Solution",
   "theorem_names": [
     "SGDLastIterate.noisy_wr_wor",
-    "SGDLastIterate.interpolation_wr_wor"
+    "SGDLastIterate.interpolation_wr_wor",
+    "SGDLastIterate.sharp_wr_wor",
+    "SGDLastIterate.no_power_saving"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -7,6 +7,12 @@ interpolation and nonzero gradient noise at the optimum, with an explicit univer
 The main statements are in [Challenge.lean](Challenge.lean), and their proofs are supplied by
 [Solution.lean](Solution.lean). The full proof development is in [LastIterate/](LastIterate/).
 
+The [lower-bound development](lower-bound/README.md) proves that the logarithmic
+factor is sharp at step $1/\beta$ under interpolation. The Lean theorem
+[`no_power_saving`](LastIterate/Lower/Sharpness.lean) rules out a uniform improvement
+to $\log^{3-\delta}(T+2)$ for any fixed $\delta>0$ in either sampling law.
+The two original upper-bound statements are unchanged.
+
 ## Mathematical result
 
 Let $f_1,\ldots,f_n:\mathbb{R}^{d}\to\mathbb{R}$ be differentiable convex functions whose gradients
@@ -69,33 +75,54 @@ In the interpolation regime, $\sigma_{\ast}^{2}=0$. At the greedy step $\eta=1/\
 =O\!\left(\frac{\beta R^{2}\log^{3} T}{T\log\log T}\right).
 ```
 
-The constant is conservative and has not been optimized. Both sampling rules satisfy the
-same upper bound; the theorem does not order their losses on individual problems.
+The constant is conservative. Both sampling rules satisfy the same upper bound.
+The theorem makes no comparison of their losses on individual problems.
+
+### Matching examples at the interpolating step
+
+The theorem [`simultaneous`](LastIterate/Lower/Simultaneous.lean) proves that for
+some universal $c>0$, all sufficiently large $T$, all $\beta,R>0$ and every
+$n\ge T$, there are fixed finite-dimensional losses with a common minimizer at
+the origin, zero noise and initial radius $R$ such that
+
+```math
+F(x_T)-F(x^*)\ge c\,\frac{\beta R^2 P_T}{T},\qquad
+\frac{1}{n}\sum_i\|\nabla f_i(x_T)\|^2\ge c\,\frac{\beta^2 R^2\ell_T^2}{T}.
+```
+
+Both bounds hold for every ordering of $T$ distinct labels and in WOR expectation.
+For $n\ge T(T-1)$ they also hold in WR expectation on the same instance. The dimension
+may depend on the horizon. See the [proof guide](lower-bound/README.md) for the
+construction, both manuscripts and the scope of the formal statements.
 
 ## Formal statements and scope
 
-The two public submission theorems are:
+The independent [Challenge](Challenge.lean) states all four results in terms of the
+losses, gradients and finite uniform means.
 
 | Declaration in `Solution.lean` | Conclusion |
 | --- | --- |
 | `SGDLastIterate.noisy_wr_wor` | The full noisy loss bound for WR and one-pass WOR |
 | `SGDLastIterate.interpolation_wr_wor` | The interpolation loss bound at $\eta=1/\beta$ |
+| `SGDLastIterate.sharp_wr_wor` | One instance attaining both loss and mean squared component-gradient lower bounds |
+| `SGDLastIterate.no_power_saving` | A counterexample to every fixed reduction of the third logarithmic power |
 
-Their assumptions explicitly require the actual gradients, convexity, Lipschitz continuity of
-the gradients, and a minimizer of the population objective. Expectations are literal finite
+The upper bounds assume actual gradients, convexity, Lipschitz continuity of the gradients
+and a minimizer of the population objective. The lower bounds construct losses satisfying
+these conditions. Expectations are literal finite
 averages over all words for WR and all injective words for WOR. The iteration starts at $x_0$
 and performs exactly $T$ updates.
 
-The final theorems derive all history comparisons, gradient estimates, and restart budgets
-from these assumptions. The proof development also contains conditional intermediate lemmas;
-their hypotheses are discharged before the final results in
-[LastIterate/Main.lean](LastIterate/Main.lean).
+The upper bounds derive all history comparisons, gradient estimates and restart budgets
+in [Main.lean](LastIterate/Main.lean). The lower bounds realize the prescribed histories
+by fixed smooth convex functions in [Simultaneous.lean](LastIterate/Lower/Simultaneous.lean).
+The predicate `LowerExample` in the Challenge gives the full existential statement.
 
-The submission covers the population-loss conclusions. The separate population-gradient
-bound, tuned-step results, and quadratic special cases from the manuscript are outside its
-stated scope. WOR is restricted to one pass.
+The two upper-bound submissions cover population loss. The upper bound for the mean
+squared component gradient, tuned-step results and quadratic special cases from the
+manuscript are outside their scope. WOR is restricted to one pass.
 
-## Proof structure
+## Upper-bound proof structure
 
 1. **Smooth geometry and normalization.** Convexity and a Lipschitz gradient give the strong
    interpolation inequality. Centering each loss at the population minimizer separates a
@@ -169,7 +196,7 @@ where dependency checkouts are writable; the package defaults remain compatible 
 
 ## Comparator and verification
 
-[comparator.json](comparator.json) selects both submission theorems and enables NanoDa replay.
+[comparator.json](comparator.json) selects all four submission theorems and enables NanoDa replay.
 On a Linux host where `bubblewrap` can create the required namespaces, run:
 
 ```sh
@@ -177,17 +204,23 @@ PATH="$(lean --print-prefix)/bin:$PATH" lake comparator --config=comparator.json
 ```
 
 The toolchain's `bin` directory is included so Comparator can find `nanoda_bin`.
-Challenge and Solution are compiled separately. The two `sorry` occurrences in
+Challenge and Solution are compiled separately. The four `sorry` occurrences in
 `Challenge.lean` are deliberate statement placeholders; `Solution.lean` does not import that
 file. All definitions in the Challenge have concrete bodies, and there are no proof holes
 in the Solution or its proof development.
 
-The verification performed during preparation established:
+For the sharpness theorems, run the following on a trusted checkout.
 
-- A successful build on Lean 4.35.0-rc2.
-- An axiom audit of **237 proved declarations**, using only `propext`, `Classical.choice`,
-  and `Quot.sound`.
-- Comparator acceptance of both theorem statements and proof replay by Lean and NanoDa.
+```sh
+bash lower-bound/replay.sh
+```
+
+The local build passed on Lean 4.35.0-rc2. The axiom audit checked **2,292 project
+declarations**, including **1,797 lower-bound declarations**, with only `propext`,
+`Classical.choice` and `Quot.sound` permitted. [Audit.lean](lower-bound/Audit.lean)
+prints the statements and checks the lower-bound namespace. The script exports the seven
+sharpness results directly for replay by Lean and NanoDa. Comparator separately checks
+all four public statements and their proofs.
 
 The local Comparator run used its documented unsandboxed mode because the preparation host
 denied the user namespace required by `bubblewrap`. This establishes the reported local
@@ -195,13 +228,23 @@ comparison and replay, but does not constitute Palomar's sandboxed verification 
 No independent human peer review is claimed. The review and automation record is in
 [formalization.yaml](formalization.yaml).
 
+### Palomar mechanical check
+
+The [manually dispatched workflow](.github/workflows/palomar.yml) calls the
+[official verifier](https://github.com/PalomarRegistry/PalomarSubmission/tree/c18d9ea8e9c24a9e334bc0e6c0900b241162ea92)
+in full mode on the selected commit. It uses the public standard runner profile and
+publishes a mechanical report as a run artifact. This check includes the frozen
+dependency build, statement comparison, Lean and con-ron replay, and an advisory
+NanoDa check. Registry submission, rendering and editorial review are separate.
+
 ## Provenance and license
 
-The mathematical source the manuscript *Improved last-iterate bounds for SGD
+The upper bounds are from the manuscript *Improved last-iterate bounds for SGD
 with and without replacement* [arxiv:2611.14811](https://arxiv.org/pdf/2611.14811v1) by **Yimin Zhong and Jiaxin Zhou**, specifically Theorem 2.1
 and the loss conclusion of Corollary 2.2.
 
-Yimin Zhong maintains the formalization. OpenAI Codex assisted with Lean implementation; the workflow is disclosed in
-[formalization.yaml](formalization.yaml).
+Yimin Zhong maintains the formalization. The lower bounds were developed in this
+project. OpenAI Codex contributed to the construction, manuscripts, and Lean implementation.
+The workflow is disclosed in [formalization.yaml](formalization.yaml).
 
 The repository uses the [Apache License 2.0](LICENSE). Dependencies retain their own licenses.

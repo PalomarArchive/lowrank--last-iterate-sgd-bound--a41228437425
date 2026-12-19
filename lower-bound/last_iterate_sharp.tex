@@ -1,0 +1,1062 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\gap}{\mathcal E}
+\newcommand{\W}{\mathcal W}
+
+\newcommand{\mc}{\mathcal C}
+\newcommand{\smin}[1]{\min(1,#1)}
+\newcommand{\term}{\mathsf e}
+\newcommand{\clip}[1]{\left[#1\right]_{[0,1]}}
+\title{A sharp last-iterate lower bound for smooth convex SGD\\
+\large One pass without replacement under interpolation}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For each sufficiently large $T$ we construct $n=T$ smooth convex
+functions with a common minimum such that every permutation gives
+last population loss at least
+$c\beta R^2 (\log T)^3/(T\log\log T)$ above the minimum
+at stepsize $1/\beta$. This matches the order in
+Zhong and Zhou, Corollary 2.2, for one pass without replacement.
+The lower bound persists with up to $T^\kappa$ unseen labels
+for each fixed $0<\kappa<1$.
+We prescribe the entire family of histories, then recover a fixed
+function for each label. The main coordinates record the ages of
+labels with a succession of exponential profiles. The issue is
+how to increase their amplitude. We pair rotating coordinates with
+four-profile records which cancel the sine term of each rotation.
+A small decrease in the radii then gives positive quadratic terms
+in the interpolation inequalities in both time directions.
+\end{abstract}
+
+\section{Result and method}
+
+Take the setting of Zhong and Zhou~\cite[Corollary 2.2]{ZZ}.
+For convex $\beta$-smooth component losses with a common minimizer
+$x_*$, write $F=n^{-1}\sum_{i=1}^n f_i$, $R=\norm{x_0-x_*}$.
+Let $I_1,\ldots,I_n$ be a uniform permutation. Set
+$x_t=x_{t-1}-\beta^{-1}\nabla f_{I_t}(x_{t-1})$.
+
+\begin{theorem}\label{thm:lb}
+There is an absolute $c>0$ such that for every sufficiently large
+$n=T$ there are such losses in dimension $O(n\log n)$ and a deterministic
+initial point satisfying
+\begin{equation}\label{eq:lower}
+ \E[F(x_T)-F(x_*)]\ge
+ c\,\frac{\beta R^2}{T}\,
+       \frac{(\log T)^3}{\log\log T}.
+\end{equation}
+In fact the bound holds for every permutation. The examples have
+$f_i(x_*)=0$ for every $i$. Write
+$\mathcal G(x)=n^{-1}\sum_i\norm{\nabla f_i(x)}^2$.
+Uniformly over these permutations, the same instances satisfy
+\begin{equation}\label{eq:ratio}
+ \mathcal G(x_T)\asymp\frac{\beta^2 R^2(\log T)^2}{T},
+ \qquad
+ \frac{\beta F(x_T)}{\mathcal G(x_T)}
+       \sim \frac{\log T}{100000\log\log T}.
+\end{equation}
+\end{theorem}
+
+In particular the lower bound divided by
+$\beta R^2(\log T)^{3-\delta}/T$ tends to infinity for every
+fixed $\delta>0$. Together with \cite[Corollary 2.2]{ZZ}
+this determines both worst-case orders for one pass without
+replacement. The independent-sampling case is separate.
+
+The radius in the construction is of order $\sqrt n$ at unit
+smoothness. An arbitrary prescribed positive radius can be used
+by replacing $f_i(x)$ by $a^2 f_i(x/a)$ and $x_0$ by $a x_0$,
+where $a>0$ is the desired change of scale. This preserves the
+smoothness bound and multiplies all iterates by $a$.
+
+We first work at $\beta=1$, $x_*=0$. A word $w$ is an ordered
+list of distinct labels from $[n]$. For each nonempty word through
+a prescribed depth we will give its state $y_w$ and a number
+$\theta_w$. Let $w^-$ remove its last letter and let
+$g_w=y_{w^-}-y_w$. The following form of smooth convex
+interpolation~\cite{THG} will be useful.
+
+\begin{lemma}\label{lem:interpolate}
+Suppose $0\le\theta_w\le\ip{g_w}{y_w}$, and whenever $w,v$ end
+in the same letter,
+\begin{equation}\label{eq:interp}
+ \gap(w,v):=\theta_v-\theta_w-\ip{g_w}{y_v-y_w}\ge0 .
+\end{equation}
+There are fixed convex $1$-smooth nonnegative functions $f_i$
+vanishing at $0$ such that starting at $y_\varnothing$, the
+state after $w$ is $y_w$. If $w$ ends in $i$, then
+\begin{equation}\label{eq:value}
+ f_i(y_{w^-})=\theta_w+\tfrac12\norm{g_w}^2,
+ \qquad \nabla f_i(y_{w^-})=g_w .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each $i$ set
+\[
+ H_i(z)=\max\bigl(\{0\}\cup
+   \{\theta_w+\ip{g_w}{z-y_w}: w\text{ ends in }i\}\bigr),
+ \qquad f_i(x)=\min_z\{H_i(z)+\tfrac12\norm{x-z}^2\}.
+\]
+Then $H_i(0)=0$, $H_i(y_w)=\theta_w$ and
+$g_w\in\partial H_i(y_w)$. Thus the unique minimizer at $x=y_{w^-}$
+is $y_w$. The minimum defines a convex function by joint convexity.
+Its gradient is $x-z(x)$ for the minimizing $z(x)$, by the
+envelope formula, or by using each of two minimizers as a trial
+point at the other input. Monotonicity of $\partial H_i$ gives
+$\norm{(x-z(x))-(x'-z(x'))}^2\le
+ \ip{(x-z(x))-(x'-z(x'))}{x-x'}$.
+This proves smoothness and \eqref{eq:value}. Induction proves the
+state prescription for every word.
+\end{proof}
+
+
+\paragraph{How the proof works.}
+For each block of coordinates we specify a summand of $\theta$.
+Its contribution to \eqref{eq:interp} is the change in that summand
+minus the inner product for that block. We call this the gap of
+the block. Some gaps may be negative. All comparisons are for
+arbitrary histories with the same last letter.
+\begin{itemize}
+\item An age record with a sequence of progressively wider profiles
+gives $\asymp a^2$ increase of $\theta$ per stage at amplitude $a$.
+Increasing the amplitude by $d$ costs a quadratic error of order $d^2$.
+\item First we use a slow increase. Coordinates for unused labels,
+a second age record, and a vector depending on time give enough
+margin to start the remaining coordinates.
+\item For the fast increase, a family of rotations provides a
+quadratic gain at nearby times. Two more terms control distant
+comparisons in opposite directions. This allows amplitude
+of order $\log n$ over order $\log n/\log\log n$ stages.
+\end{itemize}
+All the coordinates are chosen before the permutation is drawn.
+
+\section{Time parameters}
+Let $m$ be the largest integer with $m^{10000m}\le n$ and put
+\begin{gather*}
+ r_0=\lfloor n^{4/5}\rfloor,\quad N=n+r_0,\quad
+ L=\log N,\quad B=100\log m,\\
+ M_0=\lfloor N/m^{100m}\rfloor,\qquad
+ M=\lfloor M_0/m^{700m}\rfloor .
+\end{gather*}
+In particular $r_0\ge m^{8000m}$ and for large $n$,
+$100mB\le L\le 101mB$, with $L\sim100mB$.
+Write $r=N-|w|$, $s=N-|v|$, and use
+\[
+ \begin{gathered}
+ \xi_r=(\log(M_0/r))_+,\qquad y(r)=(\log(M/r))_+,\\
+ u=|\log(s/r)|,\quad v_*=|\xi_s-\xi_r|,\quad D=|y(s)-y(r)|.
+ \end{gathered}
+\]
+Thus $D\le v_*\le u$. The variable $y(r)$ is a real time
+parameter, distinct from the state $y_w$. It equals
+$(\xi_r-\log(M_0/M))_+$, where $\log(M_0/M)=7mB+o(1)$. We have
+$\xi_{r_0+1}\sim19mB$. A forward comparison means $s<r$
+and a backward comparison means $s>r$.
+Write $[x]_{[0,1]}=\min(1,\max(0,x))$ and define
+\begin{align*}
+ z_r&=\sum_{j=0}^{5m-1}\clip{\frac{\xi_r-mB/2-2jB}{B}},
+ &\lambda_r&=\clip{\frac{\xi_r-3mB}{mB}},
+ &\chi_r&=\clip{\frac{\xi_r-5mB}{mB}}.
+\end{align*}
+Thus $|z_s-z_r|\le v_*/B$. If $v_*<B$, both stages
+belong to a common closed unit segment with integer endpoints.
+The first $4m$ ramps are slow and the last $m$ are fast.
+Any change on a fast ramp occurs at $y(r)\ge mB$ for large $n$.
+The height factor $\lambda$ increases during the slow ramps.
+The rotations turn on via $\chi$, after $\lambda$ reaches one
+and well before $y$ starts increasing.
+
+Constants implicit in $O$, $\lesssim$ and $\asymp$ are absolute
+unless marked or stated otherwise. All fixed parameters will be
+chosen independently of $n$, and estimates are for sufficiently
+large $n$ after their choice. We use the notation
+$\term=o(L^{-2})\smin{u}$ for uniform errors of either sign.
+All such errors vanish when $r=s$.
+
+\section{An age record and its comparison formula}
+A record has one coordinate per label. It is initially zero.
+In state $y_w$ a used label of age $j$ (the last has age zero)
+has coordinate $b_r(j)$. Other entries are zero. Set
+\[
+ w_{\min}=m^{2400m},\quad W_*=m^{2700m},\quad
+ \tau=m^{-2300m},\qquad Q(a)=1-1/a .
+\]
+Use profiles
+\begin{equation}\label{eq:profiles}
+ b_r(j)=\sum_i P_i(r)Q(w_i(r))^j+\tau Q(W_*)^j.
+\end{equation}
+Here $P_i\ge0$, $w_{\min}\le w_i\le W_*/2$.
+There are at most polynomially many terms and records in $m$,
+with polynomially bounded heights. Each $P_i,\log w_i$ has
+increments from $r$ to $s$ bounded by
+$\mathrm{poly}(m)\min(1,|s-r|/r_0)$.
+We require $b_s(j)\ge b_r(j)$ for all $j$ if $r>N/2$.
+Define
+\begin{equation}\label{eq:ideal}
+ \mc(r,s)=-\sum_{i,j}P_i(r)P_j(s)\frac{w_i(r)}{w_i(r)+w_j(s)},
+ \qquad a(r)=\sum_i P_i(r).
+\end{equation}
+\begin{lemma}\label{lem:records}
+For such a record its contribution to $\ip{g_w}{y_v-y_w}$
+is at most $\mc(r,s)-\mc(r,r)+\term$, where
+$\mc(r,r)=-a(r)^2/2$. The errors summed over all records
+are still $\term$. Its contribution to $\ip{g_w}{y_w}$ is at
+least $-b_r(0)^2$, and to $\norm{g_w}^2$ is $b_r(0)^2+o(1)$
+with total error $o(1)$.
+\end{lemma}
+\begin{proof}
+The last label has update coordinate $-b_r(0)$. The coordinates
+at older ages are
+$p_r(j)=b_{r+1}(j-1)-b_r(j)$, $j\ge1$.
+They are nonnegative and nonincreasing. Indeed, replacing $b_{r+1}$
+by $b_r$ gives a decreasing sequence with decline at least
+$\tau W_*^{-2}Q(W_*)^{j-1}$ between $j$ and $j+1$.
+The replacement costs at most
+$\mathrm{poly}(m)Q(W_*)^{j-1}/r_0$ pointwise. Here
+$|\partial_{\log a}Q(a)^k|=(k/a)Q(a)^{k-1}\le C Q(W_*)^k$
+for $k\ge1$ and $2\le a\le W_*/2$ by geometric decay.
+Since $\tau/W_*^2=m^{-7700m}$ and $r_0\ge m^{8000m}$,
+the decline dominates the error in the first difference.
+Also $p_r(j)\to0$. This proves both the sign assertion and
+the bound on the self product. The squared sum at older ages
+is negligible since the largest entry is
+$O(\mathrm{poly}(m)/w_{\min})$ and the sum is at most
+$b_r(0)+O(\mathrm{poly}(m)W_*/r_0)$.
+
+The last label is fixed. On the other coordinates rearrangement
+pairs both lists in decreasing order for the largest product.
+Zero padding the shorter list and using nonnegativity gives
+the upper bound
+\[
+ -b_r(0)(b_s(0)-b_r(0))+
+ \sum_{1\le j<|w|}p_r(j)(b_s(j)-b_r(j)).
+\]
+We can extend the sum to infinity. For $r>N/2$ this increases
+the bound. Otherwise the absolute tail is at most
+$\mathrm{poly}(m)W_* e^{-N/(3W_*)}$, which is $\term$ since
+$u\ge1/N$ for $r\ne s$ and the tail vanishes at equality.
+Replacing $p_r(j)$ by $b_r(j-1)-b_r(j)$ in the infinite sum
+costs at most $\mathrm{poly}(m)(W_*/r_0)\min(1,|s-r|/r_0)$
+by the derivative estimate. The exact cross coefficient is
+\[
+ -1+\sum_{j\ge1}(1-Q(a))Q(a)^{j-1}Q(a')^j
+       =-\frac{a}{a+a'-1}.
+\]
+The change on omitting the $-1$ in the denominator and the
+change in the derivative with respect to $\log a'$ are
+$O(1/w_{\min})$. All cross coefficients and their first derivatives are bounded.
+Thus omitting the denominator correction and the floor costs at
+most $\mathrm{poly}(m)(1/w_{\min}+\tau)\min(1,|s-r|/r_0)$
+in the difference of the cross products. A floor in the second
+factor cancels identically. These bounds are $\term$, even summed,
+because $|s-r|\le N\smin{u}$ and $N/r_0\le m^{2100m}$.
+The resulting difference is the one in the lemma, with the
+diagonal identity following by symmetry.
+\end{proof}
+
+For a record with fixed widths $w_i=w_{\min}4^i$ the matrix
+\[
+ J_{ij}=\tfrac12-\frac1{1+4^{j-i}}
+\]
+is skew symmetric. The comparison formula becomes
+\begin{equation}\label{eq:skew}
+ \mc(r,s)-\mc(r,r)
+ =\frac{a(r)^2-a(s)^2}{4}+\frac{(a(r)-a(s))^2}{4}
+          +P(r)^\top J P(s).
+\end{equation}
+This identity will also be used to cancel inner products from
+two-dimensional rotations.
+
+\section{The main record}
+In \eqref{eq:profiles} take $w_i=w_{\min}4^i$,
+$P_i(r)=a_i\Lambda_i(z_r)$, $0\le i\le 5m$, where
+$\Lambda_i(z)=(1-|z-i|)_+$ and
+\[
+ a_0=1,\qquad a_{i+1}=a_i+d_i,\qquad
+ d_i=\begin{cases}\zeta_0 B/\sqrt L&i<4m,\\
+                   \zeta B&i\ge4m.
+       \end{cases}
+\]
+Here $\zeta_0,\zeta>0$ are fixed. In particular $d_i\le a_i/10$
+for large $n$, including at the switch since $a_{4m}\asymp\sqrt L$.
+Put $C_{ij}=-a_i a_j/(1+4^{j-i})$ and extend by bilinear
+interpolation to $C(z,z')$. The ideal comparison is
+$\W(z,z')=C(z,z')-C(z,z)$. Assign to the record the summand
+$\psi(z_r)$ of $\theta$, where $\psi_0=0$ and
+\begin{align*}
+ \psi_{i+1}-\psi_i
+ &=\tfrac45 a_i a_{i+1}-\tfrac12a_{i+1}^2+d_i^2/4
+  =\tfrac3{10}a_i^2-\tfrac15 a_i d_i-d_i^2/4,\\
+ \psi(i+x)&=(1-x)\psi_i+x\psi_{i+1}+\tfrac14d_i^2 x(1-x)
+                     \qquad (0\le x\le1).
+\end{align*}
+Each increment lies between $a_i^2/4$ and $a_i^2$ and $\psi$
+is increasing. In particular,
+\begin{equation}\label{eq:asymp}
+ \psi_m\gtrsim \zeta_0^2 m^3 B^2/L,\qquad
+ \psi_{5m}\sim \zeta^2 m^3 B^2/10,\qquad a_{5m}\sim\zeta mB .
+\end{equation}
+Indeed the first $4m$ increments total $O(mL)$, while
+$\sum_{j=0}^{m-1}(a_{4m}+j\zeta B)^2\sim\zeta^2m^3B^2/3$
+since $a_{4m}=o(mB)$. The linear and constant terms in the
+last $m$ increments are $O(m^2 B^2)$ in total.
+
+Let $I$ indicate that $[z_r,z_s]$ (unordered) traverses a positive
+length of a fast ramp, i.e. $z_s\ne z_r$ and $\max(z_s,z_r)>4m$.
+Set $\ell=mB|\lambda_s-\lambda_r|\le v_*$.
+\begin{lemma}\label{lem:profile}
+For a forward comparison or a backward comparison with $v_*<B$,
+\begin{align}
+ \psi(z_s)-\psi(z_r)-\W(z_r,z_s)
+ \ge{}&-\frac{\zeta_0^2}{L}\min(v_*^2,B^2)
+     -I\zeta^2\min(D^2,B^2)\notag\\
+ &+c_*L\ind_{\{s<r,\ \ell\ge 12B\}},\label{eq:main}
+\end{align}
+where $c_*>0$ may depend on $\zeta_0$.
+\end{lemma}
+\begin{proof}
+On a common segment, $z=i+x,z'=i+y$, the ideal comparison is
+\[
+ \W(z,z')=(y-x)\big(\psi_{i+1}-\psi_i+
+                             d_i^2(1-2x)/4\big).
+\]
+The ideal gap is $-d_i^2(y-x)^2/4$ in either direction.
+On a fast segment the fraction traversed is at most $D/B$,
+since $y(\cdot)$ increases at unit rate in $\xi$ there.
+
+For a forward comparison across segments, at any two vertices
+$j\ge i+2$ one has
+$\W(i,j)\le a_i^2/2\le\psi_j-\psi_i$.
+At adjacent vertices the deficit is $d_i^2/4$. In distinct
+segments all vertex pairs with positive weights satisfy $j\ge i$.
+By $C_{ij}+C_{ji}=-a_i a_j$, the average of $\W(i,j)$
+exceeds $\W(z,z')$ by half the variance of the first amplitude.
+Thus the ideal deficit is at most the maximum $d_i^2$ on the
+segments traversed, allowing also for the quadratic term at $z$.
+If a fast ramp is traversed and $v_*\ge B$, then $D\ge B$
+since $\max(y(s),y(r))\ge mB$.
+This proves the two negative terms.
+
+Finally if $s<r$ and $\ell\ge12B$, the intersection of
+$[\xi_r,\xi_s]$ with $[3mB,4mB]$ has length $\ell$ and contains at least five whole ramps with index
+at least $m$. Two cover $\W(z_r,z_s)\le a(z_r)^2/2$,
+where $a(z)=\sum_i\Lambda_i(z)a_i$. Each of the others
+earns at least $a_m^2/4\gtrsim\zeta_0^2 L$.
+\end{proof}
+
+\section{Coordinates for the slow increase}\label{sec:slow}
+We combine the main record with four blocks. The full summand of
+$\theta$ for the five blocks is
+\begin{equation}\label{eq:theta0}
+ \theta^{(0)}_r=\psi(z_r)
+ +\frac{\gamma}{L}(B^2/4-K)\xi_r
+ +\frac{2\varepsilon_0^2}{L^2}\log r+r/N.
+\end{equation}
+Here $K,\gamma>0$ will be chosen below and
+$\varepsilon_0=1/64$. The second term belongs to a single
+exponential record of height $\sqrt{\gamma B^3/L}$ and width
+$w_{\min} e^{\xi_r/B}$. Apart from the floor, this specifies
+\eqref{eq:profiles}. By Lemma~\ref{lem:records}, the ideal
+gap of this record is
+$\gamma(H_B(x)-Kx)/L$ for $x=\xi_s-\xi_r$, where
+\[
+ H_B(x)=\tfrac12 B^3(x/(2B)-\tanh(x/(2B))).
+\]
+In fact the ideal inner product is
+$\gamma B^3\tanh(x/(2B))/(2L)$. For $x\ge0$,
+\begin{equation}\label{eq:cubic}
+ c_1 x\min(x^2,B^2)\le H_B(x)\le x^3/48
+\end{equation}
+for an absolute $c_1>0$, by integrating $\tanh^2$.
+All the records so far satisfy the hypotheses of
+Lemma~\ref{lem:records}. In particular $e^{L/B}\le e^{101m}$,
+and the first profile starts at its smallest width and height.
+The following three blocks correspond to the last two terms in
+\eqref{eq:theta0} and a zero summand.
+
+\subsection{Unused labels}
+Use $N$ coordinates, including $r_0$ extra coordinates that never
+correspond to a label. The $r$ unused coordinates, including the
+extra ones, have value $A_r=1+\varepsilon_0\log(r)/L$ with
+$\varepsilon_0=1/64$. All used coordinates are zero.
+The last label has become zero in both states being compared.
+The component of $g_w$ on each unused coordinate is
+$P_r=A_{r+1}-A_r$. Thus the inner product contribution is at most
+\[
+ U(r,s)=P_r(\min(r,s)A_s-rA_r).
+\]
+Write $E_U(r,s)=2\varepsilon_0^2\log(s/r)/L^2-U(r,s)$.
+Since $\varepsilon_0/(2L)\le rP_r\le\varepsilon_0/L$,
+\begin{equation}\label{eq:unused}
+ E_U(r,s)\ge
+ \begin{cases}
+ \varepsilon_0^2 u/L^2 & s\ge r,\\
+ c_0\min(1,u)/L & s<r,
+ \end{cases}
+ \qquad c_0=\varepsilon_0/4-2\varepsilon_0^2>0 .
+\end{equation}
+In the second case use $rA_r-sA_s\ge r-s$,
+$1-e^{-u}\ge\min(1,u)/2$ and $u\le L\min(1,u)$.
+
+\subsection{A vector separating distant depths}
+We use a bounded Lipschitz path $V(x)$, $0\le x\le L$, with
+negative correlations at separated arguments. To define it put
+$q=4/5$, $b=1/10$, and at the nonnegative integers use vectors
+\[
+ V_i=e_i-b\sum_{k\ge1} q^{k-1}e_{i+k}
+\]
+in a Hilbert space with orthonormal basis $(e_i)_{i\ge0}$.
+Only the span of the first $\lceil L\rceil+1$ vectors is needed,
+so this is a finite dimensional construction. Interpolate linearly
+between consecutive integers. For $j>i$,
+\[
+ \ip{V_i}{V_j}=-c q^{j-i-1},\qquad
+ c=b-b^2 q/(1-q^2)>0 .
+\]
+In particular if $y\ge x+2$, $\ip{V(x)}{V(y)}\le-c' q^{y-x}$
+for an absolute $c'>0$. For fixed $y$ this inner product is
+nonincreasing in $x$ on $0\le x\le y-2$ by linear interpolation.
+
+Write $l_r=\min(r,M_0)$ and set
+\[
+ h_r=\sqrt{\gamma/L}\,\sqrt{l_r}\,V(\log l_r),\qquad
+ D_r=h_{r+1}-h_r,\qquad P(r,s)=\ip{D_r}{h_s-h_r}.
+\]
+Since $|\log(l_s/l_r)|=v_*$ and $0\le l_{r+1}-l_r\le1$,
+$\norm{D_r}\lesssim \sqrt{\gamma/L}/\sqrt{l_r}$ and
+\begin{align}
+ P(r,s)&\le C\frac{\gamma}{L}\min(1,v_*)
+             &&(s\le r\text{ or }v_*\le3),\label{eq:shortclock}\\
+ P(r,s)&\le \frac{\gamma}{L}(C-c_3 e^{v_*/4})
+             &&(s>r,\ v_*\ge3).\label{eq:longclock}
+\end{align}
+Here $C,c_3$ are absolute positive constants. To check the second line, $M_0$ is an integer,
+$l_r=r$ and $l_{r+1}=r+1$. The increase from $\log r$ to
+$\log(r+1)$ makes the negative correlation with $V(\log l_s)$
+at least as negative. The increase in the factor $\sqrt r$
+therefore gives
+\[
+ \ip{D_r}{h_s}\le
+ -c'\frac{\gamma}{L}(\sqrt{r+1}-\sqrt r)\sqrt{l_s}\,q^{v_*}
+ \le -c_3\frac{\gamma}{L}e^{v_*/4},
+\]
+since $1/2+\log q>1/4$. The self term is $O(\gamma/L)$.
+
+\subsection{The scalar coordinate}
+Prescribe
+\[
+ c_N=10\sqrt N,\qquad c_r=c_{r+1}-d_r,\qquad
+ d_r=\frac{1+m^4\ind_{\{r\le M_0/m^{100}\}}}{\sqrt N}.
+\]
+Then $c_r\ge8\sqrt N$ for large $m$. With
+$E_c(r,s)=(s-r)/N-d_r(c_s-c_r)$ we have $E_c\ge0$
+for $s\le r$, since every product of two decrements is at least
+$1/N$. For $s>r$ this error is zero if $r>M_0/m^{100}$,
+and otherwise
+\[
+ E_c(r,s)\ge -(1+m^4)^2(s-r)/N.
+\]
+If $s>r$ and $v_*<B$, its negative part is
+$o(L^{-2})\min(1,u)$. Indeed, in the only case with a cost,
+$\xi_r\ge B$, hence $\xi_s>0$ and $s\le M_0$. Now use
+$s-r\le s\min(1,u)$.
+
+
+\begin{lemma}\label{lem:base}
+There are fixed $K,\gamma,\zeta_0$ and $a_*>0$ such that
+for $s<r$ or $v_*<B$ the combined gap $E_0$ of these five blocks satisfies
+\begin{equation}\label{eq:base}
+ E_0\ge a_*\left(
+ \frac{\smin{u}}{L^2}
+ +\frac{\smin{v_*}}{L}+\frac{\ell^2}{L}\right)
+       -I\zeta^2\min(D^2,B^2).
+\end{equation}
+For $s>r$ and $v_*\ge B$ one has $E_0\ge m^{20}$
+for all sufficiently large $m$.
+\end{lemma}
+\begin{proof}
+The lower bound is the ideal main gap of Lemma~\ref{lem:profile}
+plus
+\[
+ \gamma(H_B(x)-Kx)/L+E_U(r,s)+E_c(r,s)-P(r,s)+\term.
+\]
+For $s>r,\ v_*\ge B$, the term $-P$ is at least
+$(c_3m^{25}-C)\gamma/L$ by \eqref{eq:longclock}.
+The scalar cost is $O(m^8)$. The remaining costs are $O(m^4)$
+by $a_{5m}=O(L)$, $\psi_{5m}=O(m^3B^2)$ and
+$|H_B(x)|\le |x|^3/48$ with $|x|\le L$.
+
+For $s>r,\ v_*<B$ choose $K$ large enough that
+\[
+ \gamma(Kv_*-v_*^3/48)/L-P(r,s)
+ \ge \gamma(v_*+2v_*^2)/L.
+\]
+This follows from \eqref{eq:shortclock}--\eqref{eq:longclock},
+since the exponential dominates every polynomial at infinity.
+Choose $\zeta_0^2\le\gamma$. The first line of
+\eqref{eq:unused} absorbs the scalar and record errors, leaving
+a positive multiple of $\smin{u}/L^2$. This proves
+\eqref{eq:base} since $\ell\le v_*$.
+
+For $s<r$, \eqref{eq:cubic} gives, for a fixed sufficiently
+large $V_0$ depending on $K$ and $B\ge V_0$,
+\[
+ H_B(v_*)-Kv_*-C\smin{v_*}
+ \ge c_2\min(v_*^2,B^2)\qquad(v_*\ge V_0),
+\]
+where $C$ is from \eqref{eq:shortclock}. On $[0,V_0]$ the left
+side is at least $-C_K\smin{u}$. Thus choose $\gamma>0$ so
+small that $C_K\gamma\le c_0/4$ and then $\zeta_0>0$ with
+$\zeta_0^2\le\min(\gamma,c_2\gamma/2,c_0/(4V_0^2))$.
+The second line of \eqref{eq:unused} and \eqref{eq:main} leave
+a positive multiple of $(\smin{u}+\min(v_*^2,B^2))/L$
+in addition to the last term of \eqref{eq:main}, apart from
+the fast-ramp cost. If $\ell\le12B$, then
+$\ell^2\le144\min(v_*^2,B^2)$. For $\ell\ge12B$,
+$c_*L$ covers a positive multiple of $\ell^2/L$ since $\ell\le L$.
+This proves the claim, including equal depths by rearrangement.
+\end{proof}
+
+\section{Two terms for distant comparisons}\label{sec:late}
+We construct the remaining blocks in unscaled units. In the final
+state we multiply these coordinates by $\sqrt\sigma$ and their
+summands of $\theta$ by $\sigma$, with a small constant
+$\sigma>0$. Their gaps will thus be multiplied by $\sigma$.
+Define, for $y\ge0$,
+\[
+ p(y)=\frac{1}{1+(L-1)e^{-y/8}},\qquad
+ t(y)=\int_0^y p(x)^{1/3}\,dx,\qquad p_r=p(y(r)).
+\]
+In the rest of the proof $p_r$ without an age argument denotes
+this weight. We have $1/L\le p\le1$, $0\le p'\le p/8$,
+$|p''|\lesssim p$, and $p(y)\ge1/2$ for $y\ge mB/2$
+when $m$ is large.
+For a forward comparison let $J_{rs}=\int_{y(r)}^{y(s)}p(x)\,dx$.
+We use positive constants $\eta,\rho\le1$.
+
+\subsection{A widening record}
+Use one record with height $\sqrt{\eta B^3}\lambda_r$,
+width $w_{\min}\exp(t(y(r))/B)$ and summand
+\[
+ \theta^{(1)}_r=-\eta B^3\lambda_r^2/4+\eta B^2t(y(r))/4.
+\]
+Its ideal gap is
+\begin{equation}\label{eq:aux}
+ -\eta B^3(\lambda_s-\lambda_r)^2/4
+ +\eta\left( B^2 X/4-\tfrac12 B^3\lambda_r\lambda_s
+                    \tanh(X/(2B))\right),\quad
+ X=t(y(s))-t(y(r)).
+\end{equation}
+This follows from \eqref{eq:ideal}. The hypotheses of
+Lemma~\ref{lem:records} hold as before. The first term is bounded
+below by $-C\ell^2/L$, since $mB\asymp L$ and $B^3=o(L)$.
+Write $E_1$ for the second term.
+
+For $s<r$, $E_1\ge\eta H_B(X)\ge0$. For $s<r$ and $D\ge1$
+we have the stronger estimate
+\begin{equation}\label{eq:auxfor}
+ E_1\ge c_4\eta\left(J_{rs}+I\min(D^2,B^2)\right).
+\end{equation}
+Indeed if $X\ge1$ then $H_B(X)\gtrsim X\ge J_{rs}$.
+If $X<1$, divide the interval into pieces of length between
+$1/2$ and $1$. On each piece the ratio of largest to smallest
+$p$ is bounded, so the cube of the integral of $p^{1/3}$
+dominates a fixed multiple of the integral of $p$. Sum and use
+\eqref{eq:cubic}. If $I=1$ then $y(s)\ge mB$ and the last
+$\min(D,B)$ units have $p\ge1/2$. Hence
+$X\gtrsim\min(D,B)$, which gives the other term.
+
+For $s>r$, $v_*<B$, either $D=0$ or $\lambda_r=\lambda_s=1$,
+since the height ramp ends well before $y$ becomes positive.
+Consequently
+\begin{equation}\label{eq:auxback}
+ E_1\ge-\eta p_r D^3/48
+\end{equation}
+by $|X|\le p_r^{1/3}D$ and \eqref{eq:cubic}.
+
+\subsection{A smooth vector depending on time}
+Extend the definition of $V$ to $[0,L+1]$ by the same rule and set
+$\bar V(x)=\int_0^1 V(x+h)\,dh$. This is a bounded $C^{1,1}$
+path with bounded derivative, since
+$\bar V'(x)=V(x+1)-V(x)$. For $y\ge x+3$,
+$\ip{\bar V(x)}{\bar V(y)}\le-c q^{y-x}$ for an absolute
+$c>0$ and this inner product is nonincreasing in $x$ for fixed
+$y$ in this range, by integrating the corresponding facts for $V$.
+Here $q=4/5$ as before. Put $b_r^*=\min(r,M)$ and use
+\begin{equation}\label{eq:H}
+ H(a)=\sqrt{\rho a p(\log(M/a))}\,\bar V(\log a),\quad
+ H_r=H(b_r^*),\qquad
+ \theta^{(2)}_r=-\int_{b_r^*}^M\norm{H'(a)}^2\,da .
+\end{equation}
+We use $H$ only for $r_0\le a\le M$.
+Write $E_2=\theta^{(2)}_s-\theta^{(2)}_r-
+\ip{H_{r+1}-H_r}{H_s-H_r}$.
+
+\begin{lemma}\label{lem:H}
+With absolute positive constants $C,c_5$ we have
+\begin{align}
+ E_2&\ge-C\rho p_r D^2+\term
+       &&(r,s<M,\ D\le1),\label{eq:Hshort}\\
+ E_2&\ge-C\rho J_{rs}
+       &&(s<r,\ D\ge1),\label{eq:Hfor}\\
+ E_2&\ge\rho p_r(c_5 e^{D/8}-C)
+       &&(s>r,\ D\ge4).\label{eq:Hback}
+\end{align}
+If $\max(r,s)\ge M$ and $D\le U$ for any fixed $U\ge1$,
+then $E_2\ge-C_U\rho\smin{v_*}/L$.
+For $D\le U$ in general $|E_2|\le C_U\rho p_r\smin D$.
+\end{lemma}
+\begin{proof}
+For $p_a=p(\log(M/a))$, differentiation gives
+$\norm{H'(a)}\le C\sqrt{\rho p_a/a}$ and
+$\norm{H''(a)}\le C\sqrt{\rho p_a/a^3}$ almost everywhere,
+with $H'$ locally Lipschitz. The derivative of
+$\sqrt{a p_a}$ is at least $(7/16)\sqrt{p_a/a}$.
+If $D\le U$ then $b_r^*,b_s^*$ and the corresponding weights
+are comparable within factors depending on $U$. Direct integration
+gives the last bound in the lemma, using $H_{r+1}=H_r$ for
+$r\ge M$. At the boundary $p_r\le e^{U/8}/L$.
+If $r,s<M$ and $D\le1$, replace $H_{r+1}-H_r$ by $H'(r)$.
+The resulting error in the product is $O(\rho p_r D/r)=\term$.
+The remaining gap is
+\[
+ \int_r^s\ip{H'(a)}{H'(a)-H'(r)}\,da ,
+\]
+whose absolute value is at most $C\rho p_r D^2$ by the
+second derivative estimate.
+For $s<r$ the integral cost in \eqref{eq:H} is bounded by $C\rho J_{rs}$,
+and the absolute product by $C\rho p_r$ since $a p_a$ increases.
+For $D\ge1$ we have $p_r\le J_{rs}$.
+For $s>r,\ D\ge4$ the integral contributes nonnegatively.
+The monotonicity of the separated correlation and the increase
+of the square root as $r$ goes to $r+1$ give
+\[
+ \ip{H_{r+1}-H_r}{H_s}
+  \le-c\rho\sqrt{p_r p_s}\,e^{D/2}q^D
+  \le-c_5\rho p_r e^{D/8}.
+\]
+Here $r+1\le M$, $p_s\ge p_re^{-D/8}$ and
+$1/2-1/16+\log q>1/8$. The self product is $O(\rho p_r)$.
+\end{proof}
+
+\section{Rotations and their cancellation}\label{sec:wave}
+The central point is to obtain a positive quadratic gap when $D$
+is small. A rotation alone has an inner product containing a sine
+of the angle difference. We cancel it by the skew part of
+\eqref{eq:skew}. The residual from changing the radius contains
+$1-\cos$ with a positive sign in the gap.
+
+Let $\mathcal K$ consist of the powers of two from
+$2^{\lfloor\log_2 r_0\rfloor}$ to $2^{\lfloor\log_2 M\rfloor}$
+inclusive. Write $p_k=p(\log(M/k))$. Fix $0<\omega\le1$ and
+$0<\epsilon\le1/10$. Take a continuous piecewise linear function
+$b$ equal to one on $[1,2]$, zero off $[1/2,3]$, and linear
+on the two intervening intervals. Set
+\begin{align*}
+ f(x)&=1-\epsilon\int_x^\infty b(t)\,dt,\qquad
+ F_k(r)=\chi_r f(r/k),\qquad \phi_k(r)=\omega r/k,\\
+ n(\phi)&=(\cos\phi,\sin\phi),\qquad
+ h_k(r)=\sqrt{k p_k}\,F_k(r)n(\phi_k(r)).
+\end{align*}
+Here $1/2\le f\le1$. The vector $h_k(r)$ occupies its own plane.
+Its summand of $\theta$ is
+\[
+ -\epsilon^2p_k\int_{r/k}^\infty b(t)^2\,dt .
+\]
+The change from $\chi=0$ to $\chi=1$ occurs at $r\gg M$,
+where $f(r/k)=1$ for all $k$.
+
+Use a separate record for each $k$ with four widths
+$w_{\min}4^i$, $i=0,1,2,3$. For their skew matrix $J$ in
+\eqref{eq:skew}, put $e=(1,1,1,1)^\top$ and choose real vectors
+$u_1,u_2$ such that
+\[
+ e^\top u_j=e^\top J u_j=0,\qquad u_1^\top J u_2=-1.
+\]
+For example one can use
+\[
+ u_1=(325,-614,289,0)^\top/289,\qquad
+ u_2=-\frac{24565}{5103}\,(614,-903,0,289)^\top/289 .
+\]
+Take $C_0=32$ and use the heights
+\[
+ P_k(r)=\sqrt{p_k}\left(C_0\lambda_r e+
+ \sqrt\omega F_k(r)(u_1\cos\phi_k(r)+u_2\sin\phi_k(r))\right).
+\]
+They are nonnegative since $0\le F_k\le\lambda_r$ and
+$\|u_1\|_\infty+\|u_2\|_\infty<32$.
+Their sum $a_k(r)=4C_0\sqrt{p_k}\lambda_r$ determines the
+record's summand $-a_k(r)^2/4$ of $\theta$. The hypotheses
+of Lemma~\ref{lem:records} hold since $k\ge r_0/2$,
+$P_k(r)=0$ before the height ramp, and the variations of
+$\lambda,\chi$ and the phase per step are $O(1/r_0)$.
+For $d_k=\omega(s-r)/k$ the skew term is exactly
+\begin{equation}\label{eq:cancel}
+ P_k(r)^\top J P_k(s)=-\omega p_k F_k(r) F_k(s)\sin d_k .
+\end{equation}
+
+\begin{lemma}\label{lem:wave}
+Suppose $s<r$ or $v_*<B$. The combined gap of all these planes
+and records is at least
+\begin{equation}\label{eq:wave}
+ Q_{rs}-C(\ell^2+\smin{v_*})/L+\term ,
+\end{equation}
+where
+\begin{align}
+ Q_{rs}=\sum_{k\in\mathcal K}p_k\bigg[
+ &\epsilon^2\int_{r/k}^{s/k} b(t)\big(b(t)-b(r/k)\big)\,dt
+ \notag\\
+ &+\epsilon b(r/k) f(s/k)(1-\cos d_k)\bigg].
+ \label{eq:Q}
+\end{align}
+For every $s>r$ with $v_*\ge B$ the combined gap is at least
+$-CL$.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:skew}, the squared height changes cost at most
+$C L(\lambda_s-\lambda_r)^2\le C'\ell^2/L$ in total.
+For the plane, expand the step at $r$. Abbreviate
+$n_r=n(\phi_k(r))$, with $n'_r$ the angular derivative.
+Since $f'$ is Lipschitz, and $\chi=1$ wherever $f$ varies,
+\begin{align*}
+ \frac{h_k(r+1)-h_k(r)}{\sqrt{k p_k}}
+  ={}&\frac1k\big(\epsilon b(r/k)n_r+
+                \omega F_k(r)n'_r\big)
+    +(\chi_{r+1}-\chi_r)n_r+O(k^{-2}).
+\end{align*}
+Indeed a nonzero change of $\chi$ occurs at $r>4M$ and
+is bounded by $C/(Lr)$. After taking the product with
+$h_k(s)-h_k(r)$ the Taylor remainders cost in total at most
+\[
+ C\sum_k\frac1k\min(1,|s-r|/k)
+   \le C N r_0^{-2}\smin{u}=o(L^{-2})\smin{u}.
+\]
+The angular product is $\omega p_k F_k(r)F_k(s)\sin d_k$
+since $\ip{n'_r}{n(\phi_k(s))}=\sin d_k$ and $\ip{n'_r}{n_r}=0$.
+This cancels \eqref{eq:cancel}.
+When $b(r/k)\ne0$ we have $r\le3M$. Then $\chi_s=1$
+for a forward comparison or $v_*<B$.
+Consequently the radial product is
+$\epsilon p_k b(r/k)(f(s/k)\cos d_k-f(r/k))$.
+Subtract it from the change of the plane's summand, using
+$f(s/k)-f(r/k)=\epsilon\int_{r/k}^{s/k} b(t)\,dt$.
+This gives \eqref{eq:Q}, including the case $b(r/k)=0$.
+
+It remains to bound the extra radial product when $\chi$ changes.
+Its absolute sum is at most
+\[
+ \frac C{Lr}\sum_k k\left(
+  |F_k(s)-F_k(r)|+\min(1,|s-r|^2/k^2)\right).
+\]
+Here $r>4M$ and $\xi_r\ge 5mB$. If $v_*\ge1$ use
+$\sum_k k\le2M$. If $v_*<1$, then $v_*=u$,
+$r/M\to\infty$, $s>3M$, and the first difference is
+at most $C v_*/L$. For the other term use the dyadic sum
+$\sum_k k\min(1,h^2/k^2)\le C h$ for $h\ge0$, by
+splitting at $k=h$. This gives the cost in \eqref{eq:wave}.
+Finally, for arbitrary comparisons each plane has step length
+$O(1/\sqrt k)$ and size $O(\sqrt k)$, while each record's
+ideal comparison and both summands are bounded. There are
+$O(L)$ planes, proving the last claim.
+\end{proof}
+
+\begin{lemma}\label{lem:positive}
+Fix $U\ge4$ and take $\omega=e^{-U}/4$. For sufficiently small
+$\epsilon>0$ depending on $U$, the following bounds hold:
+\begin{align}
+ Q_{rs}&\ge c_U\epsilon p_r D^2
+     &&(r,s<M,\ 0\le D\le U),\label{eq:Qshort}\\
+ Q_{rs}&\ge-C_U\epsilon^2\smin{v_*}/L
+     &&(\max(r,s)\ge M,\ D\le U),\label{eq:Qedge}\\
+ Q_{rs}&\ge-C\epsilon^2 J_{rs}
+     &&(s<r,\ D\ge1),\label{eq:Qfor}\\
+ Q_{rs}&\ge-C\epsilon^2p_r
+     &&(s>r).\label{eq:Qback}
+\end{align}
+The last two constants are independent of $U$.
+\end{lemma}
+\begin{proof}
+For $r,s<M$ and $D\le U$, the integral term can only be
+nonzero for $k$ between $\min(r,s)/3$ and $2\max(r,s)$.
+These are $O_U(1)$ dyadic scales with $p_k\le C_U p_r$.
+Lipschitz continuity of $b$ gives an absolute integral at most
+$C|s-r|^2/k^2\le C_U D^2$ on each. For the positive terms
+choose a scale with $1\le r/k<2$. There $b(r/k)=1$,
+$p_k\ge p_r$, and $|d_k|\le1$. Since
+$|s/r-1|\ge e^{-U}D$, we have $|d_k|\ge\omega e^{-U}D$.
+Using $1-\cos d_k\ge d_k^2/4$, this single term is at least
+$\epsilon p_r\omega^2 e^{-2U}D^2/8$. Choosing $\epsilon$ small proves
+\eqref{eq:Qshort}.
+
+For \eqref{eq:Qedge}, contributing scales have
+$k\ge M e^{-U}/3$ and $p_k\le C_U/L$. If $v_*\ge1$ use
+the bounded integral. Otherwise if there is a contributing scale,
+$\min(r,s)\le3M$, $u=v_*<1$, and
+$|s-r|/k\le C_U v_*$. This proves the edge estimate.
+For \eqref{eq:Qfor} every integral is bounded and
+only $s/3\le k\le\min(2r,M)$ can contribute. The logarithms
+$\log(M/k)$ have spacing $\log 2$ and lie in
+$[y(r)-\log 2,y(s)+\log 3]\cap[0,\infty)$.
+Their weights sum to $O(J_{rs})$ because $D\ge1$ and
+$0\le p'/p\le1/8$ (compare each to the integral within
+distance two in $[y(r),y(s)]$, with bounded overlap).
+For \eqref{eq:Qback}, the integral is nonnegative unless
+$b(r/k)>0$. Then $r/3\le k\le2r$, giving a bounded number
+of terms with $p_k\le C p_r$.
+\end{proof}
+
+\section{Combining the inequalities}
+The state is the orthogonal sum of all specified coordinates,
+with the scaling from Section~\ref{sec:late}. To be explicit, put
+\begin{equation}\label{eq:fulltheta}
+ \theta_w=\theta^{(0)}_r+\sigma\left[
+ \theta^{(1)}_r+\theta^{(2)}_r-
+ \sum_{k\in\mathcal K}\left(\frac{a_k(r)^2}{4}
+      +\epsilon^2p_k\int_{r/k}^\infty b(t)^2\,dt\right)\right].
+\end{equation}
+\paragraph{All directed comparisons.}
+We first verify all same-label comparisons.
+For $s>r,\ v_*\ge B$ the positive $m^{20}$ in
+Lemma~\ref{lem:base} suffices. Indeed \eqref{eq:aux} is
+$O(B^3+B^2L)$ in absolute value, $E_2$ is bounded below
+by an absolute negative constant by Lemma~\ref{lem:H}, and
+Lemma~\ref{lem:wave} costs $O(L)$.
+
+For the other comparisons let $S=E_1+E_2+Q_{rs}$ and
+$Z=I\min(D^2,B^2)$. We show that for fixed choices of the
+parameters in Sections~\ref{sec:late}--\ref{sec:wave},
+\begin{equation}\label{eq:combined}
+ S\ge c_6 Z-C_6\smin{v_*}/L
+\end{equation}
+for some fixed $c_6>0$, $C_6<\infty$, up to $\term$.
+The order of choices is important.
+\begin{enumerate}
+\item Set $\rho=\epsilon^{3/2}$ and $\eta=A\rho$.
+Choose $A$ sufficiently large, independent of $U$ and $\epsilon$.
+For forward comparisons with $D\ge1$,
+\eqref{eq:auxfor}, \eqref{eq:Hfor}, \eqref{eq:Qfor} give
+\[
+ S\ge c_4 A\rho(J_{rs}+Z)-C(\rho+\epsilon^2)J_{rs}
+       \ge c_4 A\rho Z .
+\]
+\item For backward comparisons with $D\ge4$ and $v_*<B$,
+\eqref{eq:auxback}, \eqref{eq:Hback}, \eqref{eq:Qback}
+give
+\[
+ S\ge\rho p_r(c_5 e^{D/8}-C-A D^3/48-C\epsilon^2/\rho).
+\]
+Choose $U\ge4$ so large that the parentheses are at least
+$D^2$ for $D\ge U$, using $\epsilon^2/\rho\le1$.
+When $I=1$ in a backward comparison $y(r)\ge mB$, so
+$p_r\ge1/2$. This gives \eqref{eq:combined} for $D\ge U$.
+\item Take $\omega=e^{-U}/4$ and choose $\epsilon>0$ small
+enough for Lemma~\ref{lem:positive} and $\eta\le1$.
+For $r,s<M$ and $D\le U$, the lower bound on $E_2$
+is $-C_U\rho p_r D^2+\term$, by \eqref{eq:Hshort} for
+$D\le1$ and the bounded-interval estimate otherwise.
+The cost of $E_1$ is at most $A\rho p_r U D^2/48$.
+Thus \eqref{eq:Qshort} gives
+\[
+ S\ge \big(c_U\epsilon-(C_U+AU/48)\epsilon^{3/2}\big)
+                  p_r D^2+\term.
+\]
+Choose $\epsilon$ small enough that the coefficient is at least
+$c_U\epsilon/2$. If $I=1$ then $y(r)\ge mB-U$ and $p_r\ge1/2$.
+\item Finally, when $\max(r,s)\ge M$ and $D\le U$,
+we have $I=0$ and $p_r\le e^{U/8}/L$.
+Use \eqref{eq:auxback} or $E_1\ge0$, the edge estimate
+of Lemma~\ref{lem:H} and \eqref{eq:Qedge}. Their combined
+cost is at most $C_U\smin{v_*}/L$ since $D\le v_*$.
+\end{enumerate}
+This proves \eqref{eq:combined}. The first term in
+\eqref{eq:aux} and the costs in \eqref{eq:wave} give, with
+\eqref{eq:base},
+\[
+ \gap(w,v)\ge
+ a_*\frac{\smin{u}}{L^2}
+ +(a_*-C_7\sigma)\frac{\smin{v_*}+\ell^2}{L}
+ +(\sigma c_6-\zeta^2)Z+\term .
+\]
+Choose $0<\sigma\le1$ with $C_7\sigma\le a_*/2$ and then
+$0<\zeta^2\le\sigma c_6/2$. The choice of $a_*$ was independent
+of $\zeta$. The error is absorbed by the first term for all
+sufficiently large $n$. In particular, all errors are zero at
+equal depths. This proves \eqref{eq:interp}.
+
+\section{Realization and last population loss}
+\paragraph{Comparison with the common minimizer.}
+First, $\theta^{(0)}_r\ge\psi(z_r)\ge0$ since $B^2/4>K$
+for large $m$. Before $\xi_r=3mB$ the bracket in
+\eqref{eq:fulltheta} is zero. Afterwards it is bounded below
+by $-C(B^3+L)$ since $\int_{r_0}^M\norm{H'(a)}^2\,da=O(L)$
+and there are $O(L)$ planes. By this time $z_r\ge m$ and
+$\psi_m\gtrsim\zeta_0^2m^3 B^2/L\gg B^3+L$.
+Thus $\theta_w\ge0$ throughout.
+
+For the self product each record costs at most the squared height
+including the floor, by Lemma~\ref{lem:records}. Each plane and
+its step have product of norms $O(1)$. The same is true of
+$H_r$ and its step, while the vector from Section~\ref{sec:slow}
+costs $O(\gamma/L)$. The unused coordinates contribute
+nonnegatively. When $\xi_r<B$ the only appreciable record
+cost is the initial main height squared $1+o(1)$, and the
+additional planes and $H_r$ have zero step. In this region
+$\theta_w\le2$ and $d_r c_r\ge8$. When $\xi_r\ge B$,
+$d_r c_r\ge8m^4$ dominates all record costs $O(L^2+B^3+L)$,
+the $O(L)$ plane costs and
+$\theta_w=O(m^3B^2+LB^2+B^3)=o(m^4)$.
+Thus $\theta_w\le\ip{g_w}{y_w}$. Lemma~\ref{lem:interpolate}
+now constructs all $n$ fixed functions. The span used for the
+time-dependent paths has dimension $O(L)$, and there are
+$O(L)$ records in $n$ coordinates each. The initial records
+and planes are zero, the unused coordinates have size
+$1+\varepsilon_0$, and the initial time-dependent vectors
+have total squared norm $O(N)$. With $c_N=10\sqrt N$ we get
+$R^2\asymp N\asymp n$.
+
+\paragraph{The loss at a query of depth $n$.}
+For every word $v$ of length $n$ we have $z_{r_0}=5m$.
+The main record contributes $a_{5m}^2+o(1)$ to
+$\norm{g_v}^2$. The other records contribute $O(B^3+L)$
+in total by Lemma~\ref{lem:records}. The unused-label step
+has squared norm $A_{r_0+1}^2+r_0P_{r_0}^2=O(1)$.
+The remaining steps have squared norms summing to $o(1)$,
+by the vector estimates and $\sum_k 1/k=O(1/r_0)$.
+Also $\theta_v=\psi_{5m}+O(LB^2+B^3+L)$.
+Consequently, uniformly for $v$ ending in $i$,
+\begin{equation}\label{eq:query}
+ \norm{\nabla f_i(y_{v^-})}^2\sim \zeta^2m^2B^2,
+ \qquad f_i(y_{v^-})\sim \zeta^2m^3B^2/10 ,
+\end{equation}
+by \eqref{eq:value} and \eqref{eq:asymp}.
+
+\paragraph{Transferring the queries to the final state.}
+Take any permutation $w$. For each label $i$ remove its slot
+$j$ to get the word $w_i'$. Applying \eqref{eq:query} to
+$v=w_i'i$ gives estimates at $y_{w_i'}$.
+Each update is nonexpansive by monotonicity in the proof of
+Lemma~\ref{lem:interpolate}. Comparing the common suffix gives
+$\norm{y_w-y_{w_i'}}\le\norm{x_j-x_{j-1}}$. Hence
+\[
+ \frac1n\sum_i\norm{y_w-y_{w_i'}}^2
+ \le\frac1n\sum_{j=1}^n\norm{x_j-x_{j-1}}^2\le R^2/n,
+\]
+where the last inequality telescopes since $\ip{g_v}{y_v}\ge0$
+at each step. Both $\nabla f_i$ and $\sqrt{2f_i}$ are
+$1$-Lipschitz. For the latter use
+$\norm{\nabla f_i}^2\le2f_i$ and the smoothness upper bound
+between two points, then interchange them. The triangle inequality
+for the root mean square therefore transfers both estimates
+in \eqref{eq:query} to the population at $y_w$, with additive
+errors $O(R/\sqrt n)=O(1)$ on the square roots. We obtain
+\[
+ \mathcal G(y_w)\sim\zeta^2m^2B^2,\qquad
+ F(y_w)\sim\zeta^2m^3B^2/10 .
+\]
+Now $m\sim L/(10000\log L)$, $mB\sim L/100$,
+and $L\sim\log n$. Multiplying all losses by $\beta$ leaves
+the trajectory unchanged at step $1/\beta$. This proves
+\eqref{eq:lower} and \eqref{eq:ratio}.
+
+\section{Stopping before the end of the pass}
+
+\begin{proposition}\label{prop:partial}
+Fix $0<\kappa<1$. For all sufficiently large $T$ and every
+$n$ with $T\le n\le T+T^\kappa$, there exist losses as in
+Theorem~\ref{thm:lb} such that for every ordered list of $T$
+distinct labels,
+\[
+ F(x_T)-F(x_*)\ge c_\kappa\frac{\beta R^2}{T}
+              \frac{(\log T)^3}{\log\log T},\qquad
+ \mathcal G(x_T)\asymp_\kappa
+              \frac{\beta^2R^2}{T}(\log T)^2 .
+\]
+The constants may depend on $\kappa$.
+\end{proposition}
+\begin{proof}
+Increase $\kappa$ to $4/5$ if necessary. Use the construction
+through depth $T$, with one record entry per actual label per
+record. Set
+\[
+ r_0=\lfloor T^\kappa\rfloor,\qquad N=T+r_0,\qquad
+ m=\max\{j\ge 1:j^{2000j/(1-\kappa)}\le T\}.
+\]
+Of the $N$ initially unused coordinates, $n$ now correspond to
+labels and $N-n$ are extra. At depth $t$ exactly $r=N-t$ are
+unused, so \eqref{eq:unused} is unchanged. The rearrangement
+proof of Lemma~\ref{lem:records} applies to lists of length at
+most $T$ with zeros for unused labels.
+
+Here are the parameter checks. We still have $r_0\ge m^{8000m}$
+and
+\[
+ L\sim \frac{2000}{1-\kappa}m\log m,\quad
+ \log(N/r_0)\sim 2000m\log m,\quad
+ \xi_{r_0+1}\sim19mB.
+\]
+In particular $N/r_0\le m^{2100m}$ for large $T$, so the floor,
+kernel and finite difference bounds are unchanged. The largest
+width multiplier is at most $\exp(L/B)=\exp(O_\kappa(m))$,
+hence still smaller than $W_*/(2w_{\min})$. All uses of
+$L\asymp mB$ now allow constants depending on $\kappa$.
+In particular $a_m^2\gtrsim_\kappa\zeta_0^2 L$, the
+$\lambda$ and $\chi$ rates in $\xi$ are $O_\kappa(1/L)$,
+and the remainders of order $o(L^{-2})\smin{u}$ still have
+that order. Thus the same choices in sequence, allowing
+dependence on $\kappa$, give all directed and origin
+comparisons. We obtain \eqref{eq:query} at depth $T$
+and $R^2\asymp N$.
+
+For each used label remove its slot as before. Assign the $n-T$
+unseen labels injectively to slots from $1$ through $T$ and
+remove the assigned slot when forming $w_i'$ for such a label.
+In every case $w_i'i$ is a valid word of length $T$ ending
+in $i$, and each slot is used at most twice. The comparison
+of the common suffix therefore gives
+\[
+ \frac1n\sum_{i=1}^n\norm{y_w-y_{w_i'}}^2\le 2R^2/n .
+\]
+The root mean square argument now gives the claimed bounds
+since $L\sim\log T$ and $m\asymp_\kappa L/\log L$.
+\end{proof}
+
+\paragraph{Scope.}
+The construction rules out every fixed power saving in a bound
+that includes a full pass without replacement, even for zero
+noise at the minimizer. It uses distinct labels in the
+rearrangement argument and in the unused-label coordinates.
+In particular taking a much larger label set to avoid collisions under
+independent sampling would make the initial squared radius at
+least the number of labels. The companion proof~\cite{WR} uses a Gaussian kernel
+to keep the initial squared radius of order $T$ for any alphabet.
+It gives matching bounds for independent sampling and extends
+the lower bounds to every $n\ge T$ without replacement. The
+dimension estimate in Theorem~\ref{thm:lb} here applies to the
+direct one-pass construction.
+
+\begin{thebibliography}{9}
+\bibitem{ZZ} Y. Zhong and J. Zhou.
+\emph{Improved last-iterate bounds for SGD with and without replacement}.
+\href{https://arxiv.org/pdf/2611.14811}{arXiv:2611.14811}, 2026.
+\bibitem{THG} A. B. Taylor, J. M. Hendrickx, F. Glineur.
+\emph{Smooth strongly convex interpolation and exact worst-case
+performance of first-order methods}.
+\href{https://arxiv.org/abs/1502.05666}{arXiv:1502.05666}, 2017.
+\bibitem{WR} \emph{A sharp last-iterate lower bound for smooth
+convex SGD. Independent sampling with replacement under interpolation}.
+Companion manuscript, \texttt{wr\_last\_iterate\_sharp.tex}.
+\end{thebibliography}
+\end{document}

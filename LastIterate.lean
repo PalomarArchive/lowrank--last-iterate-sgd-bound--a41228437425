@@ -9,5 +9,6 @@ public import LastIterate.Population
 public import LastIterate.SamplingMoments
 public import LastIterate.GlobalQuery
 public import LastIterate.Main
+public import LastIterate.Lower.Simultaneous
 
 @[expose] public section
